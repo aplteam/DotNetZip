@@ -8,7 +8,7 @@
  zipFilename←path,'/MyZipFile.zip'
  myZip←⎕NEW ##.DotNetZip(,⊂zipFilename)
 
- list←⊃('recursive' 1)F.Dir ##.CiderConfig.HOME,'/TestData/'
+ list←⊃('recurse' 1)F.Dir2 ##.CiderConfig.HOME,'/TestData/'
  list/⍨←F.IsFile list
 
  myZip.Add¨3↑list

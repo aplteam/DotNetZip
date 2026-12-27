@@ -17,11 +17,11 @@
 
  zipFilename←path,'/MyZipFile.zip'
  myZip←⎕NEW ##.DotNetZip(,⊂zipFilename)
- path2 myZip.Add(1+≢path2)↓¨⊃('recursive' 1)F.Dir path,'/src/'
+ path2 myZip.Add⊃('recurse' 1)('dropPath' 1)F.Dir2 path,'/src/'
 
  res←'sub1/sub2'myZip.ExtractTo path,'/unzipped/'
  →T.GoToTidyUp(,1)≢,res
- →T.GoToTidyUp(≢⊃('recursive' 1)F.Dir path,'/src/sub1/sub2/')≢≢⊃('recursive' 1)F.Dir path,'/unzipped/sub1/sub2/'
+ →T.GoToTidyUp(≢⊃('recurse' 1)F.Dir2 path,'/src/sub1/sub2/')≢≢⊃('recurse' 1)F.Dir2 path,'/unzipped/sub1/sub2/'
 
  r←T._OK
 

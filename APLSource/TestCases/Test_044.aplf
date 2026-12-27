@@ -24,8 +24,8 @@
 
  zipFilename ##.DotNetZip.UnzipTo path,'/unzipped'
 
- list1←{(≢⍵)↓¨⊃('recursive' 1)F.Dir ⍵,'*'}path2,'/'
- list2←{(≢⍵)↓¨⊃('recursive' 1)F.Dir ⍵,'*'}path,'/unzipped/'
+ list1←⊃('recurse' 1)('dropPath' 1)F.Dir2 path2,'/'
+ list2←⊃('recurse' 1)('dropPath' 1)F.Dir2 path,'/unzipped/'
  →T.GoToTidyUp~list1 ∆LayMatch list2
 
  r←T._OK

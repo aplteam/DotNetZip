@@ -7,17 +7,16 @@
  zipFilename←path,'/MyZipFile.zip'
  myZip←⎕NEW ##.DotNetZip(,⊂zipFilename)
 
- list1←F.ListFiles'./'
+ list1←('dropPath' 1)F.ListFiles2'./'
  myZip.Add list1
  myZip.Dispose
 
  path2←path,'/unzipped'
  F.MkDir path
  zipFilename ##.DotNetZip.UnzipTo path2
- list2←⊃('recursive' 1)F.Dir path2,'/'
- list2←(1+≢path2)↓¨list2
+ list2←('recurse' 1)('dropPath' 1)F.ListFiles2 path2
 
- →T.GoToTidyUp(2↓¨list1)≢list2
+ →T.GoToTidyUp list1≢list2
 
  r←T._OK
 

@@ -19,7 +19,7 @@
  →T.GoToTidyUp(,1)≢,res
  →T.GoToTidyUp'file2'≢⎕TC~⍨⊃F.NGET path,'/unzipped/sub/file2.txt'
  →T.GoToTidyUp'file3'≢⎕TC~⍨⊃F.NGET path,'/unzipped/sub/file3.txt'
- →T.GoToTidyUp 2≠≢⊃F.Dir path,'/unzipped/sub/'
+ →T.GoToTidyUp 2≠≢⊃F.Dir2 path,'/unzipped/sub/'
 
  r←T._OK
 

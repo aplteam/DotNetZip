@@ -6,14 +6,14 @@
  path←∆GetTestFolderInTemp 1⊃⎕SI
  zipFilename←path,'/MyZipFile.zip'
  zipFilename←'./TestData'##.DotNetZip.ZipFolder zipFilename
- list1←{(≢⍵)↓¨⊃('recursive' 1)F.Dir ⍵}'./TestData/'
+ list1←⊃('recurse' 1)('dropPath' 1)F.Dir2 './TestData/'
 
  targetFolder←path,'/Unzipped'
  F.MkDir targetFolder
 
  zipFilename ##.DotNetZip.UnzipTo targetFolder
 
- list2←(1+≢targetFolder)↓¨⊃('recursive' 1)F.Dir targetFolder,'/'
+ list2←⊃('recurse' 1)('dropPath' 1)F.Dir2 targetFolder,'/'
  →T.GoToTidyUp list1≢list2
 
  r←T._OK

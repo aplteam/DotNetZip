@@ -18,7 +18,7 @@
  myZip.Add list
  list1←myZip.List
 
- list2←⊃('recursive' 1)F.Dir ##.CiderConfig.HOME,'/TestData/'
+ list2←⊃('recurse' 1)F.Dir2 ##.CiderConfig.HOME,'/TestData/'
  list2/⍨←F.IsFile list2
  →T.GoToTidyUp~∆LayMatch/F.NormalizePath¨list1 list2
  myZip.Dispose
