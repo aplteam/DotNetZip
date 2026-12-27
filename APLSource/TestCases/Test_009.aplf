@@ -14,6 +14,8 @@
      →T.GoToTidyUp'The process cannot access the file'{⍺≢(≢⍺)↑⍵}qdmx.EM
  :EndTrap
 
+ r←T._OK
+
 ∆TidyUp:
  myZip1.Dispose
  :Trap 0 ⋄ myZip2.Dispose ⋄ :EndTrap
