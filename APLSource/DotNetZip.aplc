@@ -37,10 +37,15 @@
     ∇
 
     ∇ History
-      :Access Public Shared  
+      :Access Public Shared 
+    ⍝ * 3.2.0 from 2026-12-27
+    ⍝   * Packages updated
+    ⍝   * Bug fix: constructor took way too long.
+    ⍝   * Requires Dyalog 18.2 or later
+    ⍝   * Signals a clear message when .NET is not available
     ⍝ * 3.1.0 from 2025-05-06
     ⍝   * Package `FilesAndDirs` updated
-    ⍝   * New functions `FilesAndDirs.ListFiles2` and `FilesAndDirs.Dir2` used for much faster recursions. 
+    ⍝   * New functions `FilesAndDirs.ListFiles2` and `FilesAndDirs.Dir2` used for much faster recursions.
     ⍝ * 3.0.1 from 2025-04-04
     ⍝   * Bug fix on non-Windows platforms: With the `Add` function, when a non-empty left argument
     ⍝     and a right argument with a leading '/' was specified it did not work.
@@ -106,7 +111,7 @@
           :Else
               ⎕DL 0.1   ⍝ The solution is to wait some time and then try again
           :EndTrap
-      :Until 5<counter←counter+1
+      :Until success∨5<counter←counter+1
       :If 0=success
           ⎕EXCEPTION.Message ⎕SIGNAL 99
       :EndIf
@@ -393,6 +398,7 @@
     ∇ {r}←Initialize dummy;notwindows;netcoreset
       r←⍬
       :If 0=∆INIT
+          AssertDotNetIsAvailable
           F←(⊃⊃⎕CLASS ⎕THIS).##.FilesAndDirs
           notwindows←'Win'≢3↑⊃# ⎕WG'APLVersion'
           netcoreset←(,'1')≡2 ⎕NQ'.' 'GetEnvironment' 'DYALOG_NETCORE'
@@ -404,6 +410,20 @@
           :EndIf
           ∆INIT←1
       :EndIf
+    ∇
+
+    ∇ AssertDotNetIsAvailable;isLoaded;msg
+    ⍝ Signals 11 with a message that tells the reason in case .NET cannot be used.
+      (isLoaded msg)←1↓GetDotNetStatus
+      ('.NET is not available',(0<≢msg)/': ',msg)⎕SIGNAL 11/⍨~isLoaded
+    ∇
+
+    ∇ r←GetDotNetStatus
+    ⍝ Returns a vector with three items:
+    ⍝ 1. 0 = no .NET, 1 = .NET (Core), 2 = .NET Framework
+    ⍝ 2. 1 if the .NET bridge was loaded successfully, otherwise 0
+    ⍝ 3. Text vector with the reason in case the bridge could not be loaded, otherwise empty
+      r←2250⌶0
     ∇
 
     ∇ {r}←parent Add_ toBeZipped
