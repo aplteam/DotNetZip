@@ -1,0 +1,22 @@
+ r←Test_011(stopFlag batchFlag);⎕TRAP;path;zipFilename;qdmx
+⍝ ListZipContents signals 22 when the ZIP file does not exist, and does not create it.
+ ⎕TRAP←(999 'C' '∘∘∘ ⍝ Deliberate error')(0 'N')
+ r←T._Failed
+
+ path←∆GetTestFolderInTemp 1⊃⎕SI
+ zipFilename←path,'/DoesNotExist.zip'
+
+ :Trap 22
+     {}##.DotNetZip.ListZipContents zipFilename
+     →T.GoToTidyUp 1
+ :Else
+     qdmx←⎕DMX
+     →T.GoToTidyUp'File does not exist: '{⍺≢(≢⍺)↑⍵}qdmx.EM
+ :EndTrap
+ →T.GoToTidyUp ⎕NEXISTS zipFilename
+
+ r←T._OK
+
+∆TidyUp:
+ Assert 0=1⊃F.RmDir path
+⍝Done

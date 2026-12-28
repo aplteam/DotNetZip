@@ -1,0 +1,17 @@
+ r←Test_051(stopFlag batchFlag);⎕TRAP;path;myZip
+⍝ List and ExtractTo work on an empty ZIP file, and so does Delete.
+ ⎕TRAP←(999 'C' '∘∘∘ ⍝ Deliberate error')(0 'N')
+ r←T._Failed
+
+ path←∆GetTestFolderInTemp 1⊃⎕SI
+ myZip←⎕NEW ##.DotNetZip(,⊂path,'/MyZipFile.zip')
+ →T.GoToTidyUp 0≠≢myZip.List
+ →T.GoToTidyUp(,0)≢'file.txt'myZip.ExtractTo path,'/unzipped'
+ myZip.Delete'file.txt'
+
+ r←T._OK
+
+∆TidyUp:
+ myZip.Dispose
+ Assert 0=1⊃F.RmDir path
+⍝Done

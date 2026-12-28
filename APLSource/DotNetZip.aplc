@@ -13,9 +13,14 @@
 ⍝ * `ExtractTo`
 ⍝ * `List`
 ⍝ * `Dispose`\\
+⍝ A VALUE ERROR on .NET's `System` (for example on `System.IO.File.Open`) is likely to be a Dyalog bug rather than a
+⍝ bug in this class: the name class of `System` is 9 rather than 0 then, so the name does exist.
+⍝ Reported in 2020-08 as Mantis 18404 and still not fixed. Known to happen when `DotNetZip` is instantiated within
+⍝ `⎕SE`, then )CLEAR is issued, and then `DotNetZip` is instantiated within `⎕SE` again. The former workaround was `⎕EX'System'`.\\
 ⍝ Once instantiated the read-only property `filename` carries the name of the ZIP file.\\
-⍝ Kai Jaeger - APL Team Ltd.\\
+⍝ Author: Kai Jaeger\\
 ⍝ Homepage: <https://github.com/aplteam/DotNetZip/>
+
 
     ⎕IO←1 ⋄ ⎕ML←1
 
@@ -38,11 +43,23 @@
 
     ∇ History
       :Access Public Shared 
-    ⍝ * 3.2.0 from 2026-12-27
+    ⍝ * 4.0.0 from 2026-12-28
     ⍝   * Packages updated
     ⍝   * Bug fix: constructor took way too long.
-    ⍝   * Requires Dyalog 18.2 or later
     ⍝   * Signals a clear message when .NET is not available
+    ⍝   * `Add` and `ZipFolder` are much faster when there are many files
+    ⍝   * Breaking changes:
+    ⍝     * Requires Dyalog 18.2 or later
+    ⍝     * `ZipFolder` signals 22 when the ZIP file already exists; it used to add to that ZIP file
+    ⍝     * `ListZipContents` signals 22 when the ZIP file does not exist; it used to create it
+    ⍝     * `ExtractTo` signals 11 when a file would end up outside the target folder
+    ⍝     * A file that is not a valid ZIP file causes an error 11 rather than 90, with the message from .NET
+    ⍝   * Bug fixes:
+    ⍝     * A file that is not a valid ZIP file remained locked after the error
+    ⍝     * `List` crashed in 18.2 with .NET (Core) when the ZIP file was empty
+    ⍝     * `ExtractTo` crashed when a ZIP file had entries for folders
+    ⍝     * `Add` with a folder damaged the names when the path contained `//`
+    ⍝   * Documentation corrected
     ⍝ * 3.1.0 from 2025-05-06
     ⍝   * Package `FilesAndDirs` updated
     ⍝   * New functions `FilesAndDirs.ListFiles2` and `FilesAndDirs.Dir2` used for much faster recursions.
@@ -131,62 +148,31 @@
     ⍝Done
     ∇
 
-    ∇ make(zipFilename overwriteFlag);msg;flag;counter;doesExist;stream
+    ∇ make(zipFilename overwriteFlag);doesExist;stream
       CheckMinVersion ⍬
       Initialize ⍬
       zipFilename←AddExtension F.ExpandPath zipFilename
-      QEX_System
       :If doesExist←F.Exists zipFilename
       :AndIf 0=overwriteFlag
-          flag←counter←0
-          :Repeat
-              :Trap 90
-                  stream←System.IO.File.Open(zipFilename System.IO.FileMode.Open)
-                  flag←1
-              :Else
-                  msg←⍕⊃⎕EXCEPTION
-                  :If ~∨/'The process cannot access the file'⍷msg
-                  :OrIf 5=counter←counter+1
-                      99 ⎕SIGNAL⍨{⍵↓⍨1+⍵⍳':'}{⍵↑⍨¯1+⌊/⍵⍳⎕UCS 10 13}∊msg
-                  :Else
-                      ⎕DL 0.1
-                  :EndIf
-              :EndTrap
-          :Until flag
-          _zip←QuadNEW System.IO.Compression.ZipArchive(stream System.IO.Compression.ZipArchiveMode.Update)
+          stream←zipFilename OpenStream System.IO.FileMode.Open
       :Else
           :If doesExist
               ('Cannot delete ',zipFilename)Assert F.DeleteFile zipFilename
           :EndIf
-          :Trap 90
-              stream←System.IO.File.Open(zipFilename System.IO.FileMode.CreateNew)
-          :Else
-              msg←⍕⊃⎕EXCEPTION
-              99 ⎕SIGNAL⍨{⍵↓⍨1+⍵⍳':'}{⍵↑⍨¯1+⌊/⍵⍳⎕UCS 10 13}∊msg
-          :EndTrap
-          _zip←QuadNEW System.IO.Compression.ZipArchive(stream System.IO.Compression.ZipArchiveMode.Create)
+          stream←zipFilename OpenStream System.IO.FileMode.CreateNew
+          _zip←stream OpenArchive System.IO.Compression.ZipArchiveMode.Create
           _zip.Dispose
           ⍝ `List` is not available in "Create" mode, so we re-open it
-          :Trap 90
-              stream←System.IO.File.Open(zipFilename System.IO.FileMode.Open)
-          :Else
-              :If ∨/'The process cannot access the file'⍷⍕⎕EXCEPTION
-                  ⎕DL 0.2  ⍝ A small delay and a second attempt appear to solve this ibn 99% of the cases
-                  stream←System.IO.File.Open(zipFilename System.IO.FileMode.Open)
-              :Else
-                  exception←⎕EXCEPTION
-                  ⎕DM ⎕SIGNAL 90
-              :EndIf
-          :EndTrap
-          _zip←QuadNEW System.IO.Compression.ZipArchive(stream System.IO.Compression.ZipArchiveMode.Update)
+          stream←zipFilename OpenStream System.IO.FileMode.Open
       :EndIf
+      _zip←stream OpenArchive System.IO.Compression.ZipArchiveMode.Update
       _zip.⎕DF'[archive:',zipFilename,']'
       _filename←zipFilename
     ⍝Done
     ∇
 ⍝ ------------------------ Instance stuff
 
-    ∇ {r}←{parent}Add toBeZipped;list;isDir
+    ∇ {r}←{parent}Add toBeZipped;list;isDir;prefix
     ⍝ Use this to add one or more files to the ZIP file.\\
     ⍝ `toBeZipped` specifies the full path (or full paths) of what's going to be zipped. That's what's going to be
     ⍝ stored in the ZIP file.\\
@@ -195,13 +181,14 @@
     ⍝ If however you want to store the file `C:\Projects\Foo\docs\ReadMe.txt`, but it should be saved in the ZIP
     ⍝ file as `docs\ReadMe.txt`, then you must call `Add` like this:
     ⍝ ```
-    ⍝ `C:\Projects\Foo` myDotNetZip.Add `docs\ReadMe.txt`
+    ⍝ 'C:\Projects\Foo' myDotNetZip.Add 'docs\ReadMe.txt'
     ⍝ ```
     ⍝ Notes:
     ⍝ * `parent` might or might not have a trailing separator, and `toBeZipped` might or might not have a
     ⍝ leading separator: `Add` works that out.
     ⍝ * While `parent`, if specified, must be a simple string, `toBeZipped` might be simple (single file) or nested, when
-    ⍝ every single item is treated as the name of a file or a folder.\\
+    ⍝ every single item is treated as the name of a file or a folder.
+    ⍝ * A folder is added with all its files, including those in sub-folders. Empty folders are ignored.\\
     ⍝ Returns `⍬` (shy).
       :Access Public Instance
       r←⍬
@@ -211,11 +198,9 @@
           toBeZipped←{⍵↓⍨'/\'∊⍨1⍴⍵}⍣(⊃0<≢parent)⊢toBeZipped
           toBeZipped←F.EnforceSlash toBeZipped
           :If F.IsDir parent,toBeZipped
-              :If 0<≢list←⊃('recurse' 1)F.Dir2 parent,toBeZipped,'/*'
-              :AndIf 0<≢list←(F.IsFile list)/list
-                  list←(≢parent)↓¨list
-                  list←F.EnforceSlash¨list
-                  parent∘Add_¨list
+              :If 0<≢list←('recurse' 1)('dropPath' 1)F.ListFiles2 parent,toBeZipped
+                  prefix←{0=≢⍵:⍵ ⋄ F.AddTrailingSep F.NormalizePath ⍵}toBeZipped
+                  parent∘Add_¨F.EnforceSlash¨(⊂prefix),¨list
               :EndIf
           :Else
               parent Add_ toBeZipped
@@ -233,56 +218,61 @@
       :EndIf
     ∇
 
-    ∇ r←names ExtractTo folder;name;entry;writer;buff;zip;stream;rc;i;targetFilename;list;sep
+    ∇ r←names ExtractTo folder;name;entry;entries;i;list;ind;root;targetFilenames;qdmx
     ⍝ `names` is the name of one or more zipped objects (files or directories).
     ⍝ Those will be extracted into `folder\`.\\
-    ⍝ `names` may be simple (single object) or nested (vector of objects).\\
-    ⍝ There must be no file or folder of the given name in the target folder, otherwise an error is thrown.\\
-    ⍝ `r` is a vector of Booleans with the same lengths as `names`, carrying 1 for success and 0  otherwise.
-    ⍝ However, if `names` is or contains the name of a folder, the length of `r` may be smaller than the
-    ⍝ number of files and folders extracted.
-    ⍝ A typical reason for a failure is that a given file or folder does not exist in the ZIP file.
+    ⍝ `names` may be simple (single object) or nested (vector of objects).
+    ⍝ A directory is extracted with everything in it; a trailing separator makes no difference.\\
+    ⍝ None of the files may already exist in the target folder, otherwise an error is thrown.\\
+    ⍝ An error is also thrown when a file would end up outside `folder`, because its name contains `..`.
+    ⍝ Nothing is extracted then for the item of `names` in question.\\
+    ⍝ `r` is a vector of Booleans with the same length as `names`, carrying 1 for success and 0 otherwise.
+    ⍝ A 0 means that there is no file or folder with that name in the ZIP file.
       :Access Public Instance
       names←,⊆names
       r←(≢names)⍴0
+      list←List
+      entries←F.EnforceSlash¨list
+      root←F.EnforceSlash F.AddTrailingSep F.ExpandPath folder
       :For i :In ⍳≢names
-          name←F.EnforceSlash i⊃names
-          :If ⎕NULL≢entry←_zip.GetEntry⊂name
-              targetFilename←F.NormalizePath folder,'/',name
-              :Trap 90
-                  'Create!'F.CheckPath 1⊃⎕NPARTS targetFilename
-                  QEX_System
-                  System.IO.Compression.ZipFileExtensions.ExtractToFile(entry targetFilename)
-                  r[i]←1
-              :Else
-                  ⎕EXCEPTION.Message ⎕SIGNAL 11
-              :EndTrap
-          :Else
-              :If 0<≢list←List
-              :AndIf 0<≢≢∪(1⊃¨⎕NPARTS list)~⊂''
-                  sep←('\'∊∊list)⌽'/\'
-                  name←(sep[1]@(⍸name=sep[2]))name
-              :AndIf 0<≢list←(((1+≢name)↑[2]↑list)∧.=name,sep[1])/list
-                  r[i]←⊃∨/list ExtractTo¨⊂folder
-              :EndIf
+          name←,F.EnforceSlash i⊃names
+          name←(-'/'=¯1↑name)↓name
+          ind←⍸entries≡¨⊂name
+          :If 0=≢ind
+              name,←'/'
+              ind←⍸(⊂name)≡¨(≢name)↑¨entries
+          :EndIf
+          :If 0<≢ind
+              targetFilenames←F.EnforceSlash¨F.ExpandPath¨(⊂root),¨entries[ind]
+              ('Outside the target folder: ',name)Assert∧/(⊂root)≡¨(≢root)↑¨targetFilenames
+              :For entry :In list[ind]
+                  entry ExtractEntry⊃targetFilenames
+                  targetFilenames←1↓targetFilenames
+              :EndFor
+              r[i]←1
           :EndIf
       :EndFor
     ∇
 
     ∇ r←List;collection
-    ⍝ Lists the contents of the ZIP file.
+    ⍝ Lists the contents of the ZIP file. Returns an empty vector if there are none.
       :Access Public Instance
-      collection←⌷_zip.Entries
-      r←collection.ToString
+      :If 0=_zip.Entries.Count
+          r←0⍴⊂''
+      :Else
+          collection←⌷_zip.Entries
+          r←collection.ToString
+      :EndIf
     ∇
 
     ∇ {r}←Delete filenames;bool;toBeDeleted
     ⍝ Delete one or more files from the ZIP.\\
+    ⍝ Names that are not in the ZIP file are ignored. That includes the names of folders: specify the files in them.\\
     ⍝ Returns `⍬` (shy).
       :Access Public Instance
       r←⍬
-      filenames←F.EnforceSlash¨⊆filenames
-      :If 0<+/bool←(⍕¨⌷_zip.Entries)∊F.EnforceSlash¨⊆filenames
+      filenames←,¨F.EnforceSlash¨⊆,filenames
+      :If 0<+/bool←List∊filenames
           toBeDeleted←bool/⌷_zip.Entries
           toBeDeleted.Delete
       :EndIf
@@ -290,7 +280,7 @@
 
     ∇ {r}←Dispose
     ⍝ Use this to close the `DotNetZip` instance.\\
-    ⍝ Note that deleteting a instance of `DotNetZip` has the same effect as calling this method although the timing might differ
+    ⍝ Note that deleting an instance of `DotNetZip` has the same effect as calling this method although the timing might differ
     ⍝ Returns `⍬` (shy).
       :Access Public Instance
       r←⍬
@@ -315,10 +305,10 @@
 
     ∇ {r}←zipfile UnzipTo targetFolder
     ⍝ Unzip `⍺` into `⍵`.\\
-    ⍝ `targetFolder` must not yet exist.
+    ⍝ `targetFolder` is created if it does not exist. If it does, it must not contain any of the files in the ZIP
+    ⍝ file, otherwise an error is thrown.
       :Access Public Shared
       r←Initialize ⍬
-      QEX_System
       :Trap 6
           System.IO.Compression.ZipFile.ExtractToDirectory zipfile targetFolder
       :Else
@@ -332,22 +322,26 @@
     ∇
 
     ∇ {zipFilename}←sourceFolder ZipFolder zipFilename;fileList;myZip;F;∆INIT;b
-    ⍝ Takes a folder and zips it. `zipFilename` must not exist.\\
+    ⍝ Takes a folder and zips it. An error (22) is thrown if `zipFilename` already exists.\\
+    ⍝ Empty folders are ignored.\\
     ⍝ Returns the fully expanded name of `zipFilename`.\\
-    ⍝ This is a workaround thats gets around the `\` problem on Linux and Mac-OS.\\
+    ⍝ This is a workaround that gets around the `\` problem on Linux and Mac-OS.\\
     ⍝ The "real" solution is available under the name `ZipFolder_` and can be brought back once
     ⍝ Microsoft fixes the bug, which means probably not in the foreseeable future.
       :Access Public Shared
       ∆INIT←0
       Initialize ⍬
+      zipFilename←AddExtension F.ExpandPath zipFilename
+      ('File already exists: ',zipFilename)⎕SIGNAL 22/⍨F.Exists zipFilename
       sourceFolder,←((0<≢sourceFolder)∧~'/\'∊⍨¯1↑sourceFolder)/'/'
-      fileList←('recurse' 1)F.ListFiles2 sourceFolder
-      fileList←(≢sourceFolder)↓¨fileList
+      fileList←('recurse' 1)('dropPath' 1)F.ListFiles2 sourceFolder
       :If ~∧/b←⎕NEXISTS sourceFolder∘,¨fileList
           ('',⊃{⍺,',',⍵}/(~b)/fileList)Assert 0
       :Else
           myZip←⎕NEW ⎕THIS(,⊂zipFilename)
-          sourceFolder∘myZip.Add¨fileList
+          :If 0<≢fileList
+              sourceFolder∘myZip.Add¨fileList
+          :EndIf
           zipFilename←myZip.filename
       :EndIf
     ∇
@@ -359,40 +353,63 @@
       Initialize ⍬
       targetFile←F.ExpandPath AddExtension targetFile
       sourceFolder←F.ExpandPath sourceFolder
-      QEX_System
       System.IO.Compression.ZipFile.CreateFromDirectory sourceFolder targetFile
     ⍝Done
     ∇
 
     ∇ r←ListZipContents zipfile;myZip
+    ⍝ Lists the contents of `zipfile`. An error (22) is thrown if it does not exist.
       :Access Public Shared
-    ⍝ Helper that instantiates the `DotNetZip` class temporarily just for the purpose of unzipping a zip file.
-      myZip←QuadNEW ⎕THIS(zipfile 0)
+      Initialize ⍬
+      zipfile←AddExtension F.ExpandPath zipfile
+      ('File does not exist: ',zipfile)⎕SIGNAL 22/⍨~F.IsFile zipfile
+      myZip←⎕NEW ⎕THIS(,⊂zipfile)
       r←myZip.List
     ∇
 
 ⍝ ------------------------ Private stuff -------------------
 
-    ∇ r←QuadNEW arg;success;counter;qdmx
-    ⍝ Attempts to be successful several times in case of "being used by another process" errors with
-    ⍝ increasingly long delays. This often occured when `DotNetZip` itself had just dealt with the zip file,
-    ⍝ and it almost always goes away after some tries.
-      success←counter←0
+    ∇ stream←filename OpenStream fileMode;counter;success;qdmx
+    ⍝ Opens `filename` and returns the stream.\\
+    ⍝ Tries up to five times when the file is used by another process.\\
+    ⍝ Signals 99 with the message from .NET when `filename` cannot be opened.
+      counter←success←0
       :Repeat
           :Trap 90
-              r←⎕NEW arg
+              stream←System.IO.File.Open(filename fileMode)
               success←1
           :Else
               qdmx←⎕DMX
-              :If ∨/'because it is being used by another process'⍷⍕⎕EXCEPTION
-                  counter+←1
-                  ⎕DL 0.2×counter
+              counter+←1
+              :If counter<5
+              :AndIf IsFileInUse ⎕EXCEPTION
+                  ⎕DL 0.1
               :Else
-                  qdmx.EM ⎕SIGNAL qdmx.EN
+                  ⎕EXCEPTION.Message ⎕SIGNAL 99
               :EndIf
           :EndTrap
-      :Until success∨10<counter
-      ('⎕NEW failed ',(⍕counter),' times')⎕SIGNAL 11/⍨10<counter
+      :Until success
+    ∇
+
+    ∇ archive←stream OpenArchive archiveMode;qdmx
+    ⍝ Returns a .NET ZipArchive for `stream`.\\
+    ⍝ Signals 11 with the message from .NET when that fails, for example because it is not a ZIP file. `stream` is
+    ⍝ closed then, because otherwise the file would remain locked.
+      :Trap 90
+          archive←⎕NEW System.IO.Compression.ZipArchive(stream archiveMode)
+      :Else
+          qdmx←⎕DMX
+          stream.Dispose
+          ⎕EXCEPTION.Message ⎕SIGNAL 11
+      :EndTrap
+    ∇
+
+    ∇ r←IsFileInUse exception
+    ⍝ Returns 1 if `exception` says that a file is used by another process.\\
+    ⍝ ¯2147024864 is Windows' "sharing violation"; it does not depend on the language of the message, which the
+    ⍝ .NET Framework translates. On other platforms the number is different, but the message is always English.
+      r←¯2147024864=exception.HResult
+      r∨←∨/'because it is being used by another process'⍷⍕exception
     ∇
 
     ∇ {r}←Initialize dummy;notwindows;netcoreset
@@ -426,11 +443,29 @@
       r←2250⌶0
     ∇
 
-    ∇ {r}←parent Add_ toBeZipped
-      ('Files does not exist: ',parent,toBeZipped)Assert ⎕NEXISTS parent,toBeZipped
-      Delete toBeZipped      ⍝ Remove from ZIP file, simulating "overwrite"
-      QEX_System
-      r←System.IO.Compression.ZipFileExtensions.CreateEntryFromFile _zip(parent,toBeZipped)toBeZipped
+    ∇ {r}←parent Add_ toBeZipped;entry
+      ('File does not exist: ',parent,toBeZipped)Assert ⎕NEXISTS parent,toBeZipped
+      :If ⎕NULL≢entry←_zip.GetEntry⊂,toBeZipped
+          entry.Delete      ⍝ Remove from ZIP file, simulating "overwrite"
+      :EndIf
+      r←System.IO.Compression.ZipFileExtensions.CreateEntryFromFile _zip(parent,toBeZipped)(,toBeZipped)
+    ∇
+
+    ∇ name ExtractEntry targetFilename;entry;qdmx
+    ⍝ Extracts the entry `name` from the ZIP file and saves it as `targetFilename`.\\
+    ⍝ An entry for a folder has a name with a trailing separator; the folder is created if it does not exist.
+      :If '/\'∊⍨¯1↑name
+          'Create!'F.CheckPath targetFilename
+      :Else
+          'Create!'F.CheckPath 1⊃⎕NPARTS targetFilename
+          entry←_zip.GetEntry⊂,name
+          :Trap 90
+              System.IO.Compression.ZipFileExtensions.ExtractToFile(entry targetFilename)
+          :Else
+              qdmx←⎕DMX
+              ⎕EXCEPTION.Message ⎕SIGNAL 11
+          :EndTrap
+      :EndIf
     ∇
 
       AddExtension←{
@@ -447,15 +482,8 @@
       }
 
       CheckMinVersion←{
-          IfAtLeastVersion 17:shy←1
-          'This class requires at least version 17.0 of Dyalog APL'⎕SIGNAL 11
+          IfAtLeastVersion 18.2:shy←1
+          'This class requires at least version 18.2 of Dyalog APL'⎕SIGNAL 11
       }
-
-    ∇ {r}←QEX_System
-      ⍝ Workaround for bug Mantis 18404 from 2020-08
-      ⍝ The VALUE ERROR is not really a VALUE ERROR. This appears to happen only when `DotNetZip` is instanciated
-      ⍝ within `⎕SE`, then )CLEAR is issued and then again `DotNetZip` instanciated within `⎕SE`.
-      r←⎕EX'System'
-    ∇
 
 :EndClass

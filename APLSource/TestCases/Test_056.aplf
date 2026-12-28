@@ -1,0 +1,22 @@
+ r←Test_056(stopFlag batchFlag);⎕TRAP;path;myZip;list
+⍝ Delete ignores the names of folders and names that are not in the ZIP file.
+ ⎕TRAP←(999 'C' '∘∘∘ ⍝ Deliberate error')(0 'N')
+ r←T._Failed
+
+ path←∆GetTestFolderInTemp 1⊃⎕SI
+ F.MkDir path,'/src/sub'
+ (⊂'1')F.NPUT path,'/src/sub/file1.txt'
+ myZip←⎕NEW ##.DotNetZip(,⊂path,'/MyZipFile.zip')
+ (path,'/src')myZip.Add'sub'
+ list←myZip.List
+ myZip.Delete'sub' 'sub/' 'DoesNotExist.txt'
+ →T.GoToTidyUp list≢myZip.List
+ myZip.Delete'sub/file1.txt'
+ →T.GoToTidyUp 0≠≢myZip.List
+
+ r←T._OK
+
+∆TidyUp:
+ myZip.Dispose
+ Assert 0=1⊃F.RmDir path
+⍝Done

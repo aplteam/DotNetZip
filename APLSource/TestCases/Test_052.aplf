@@ -1,0 +1,29 @@
+ r←Test_052(stopFlag batchFlag);⎕TRAP;path;myZip;qdmx
+⍝ ExtractTo signals 11 when a file would end up outside the target folder.
+ ⎕TRAP←(999 'C' '∘∘∘ ⍝ Deliberate error')(0 'N')
+ r←T._Failed
+
+ path←∆GetTestFolderInTemp 1⊃⎕SI
+ F.MkDir path,'/src/sub'
+ (⊂'good')F.NPUT path,'/src/sub/good.txt'
+ (⊂'evil')F.NPUT path,'/evil.txt'
+ myZip←⎕NEW ##.DotNetZip(,⊂path,'/MyZipFile.zip')
+ (path,'/src')myZip.Add'sub/good.txt' 'sub/../../evil.txt'
+
+ :Trap 11
+     {}'sub'myZip.ExtractTo path,'/deep/unzipped'
+     →T.GoToTidyUp 1
+ :Else
+     qdmx←⎕DMX
+     →T.GoToTidyUp'Outside the target folder: '{⍺≢(≢⍺)↑⍵}qdmx.EM
+ :EndTrap
+ →T.GoToTidyUp ⎕NEXISTS path,'/deep/evil.txt'
+ →T.GoToTidyUp ⎕NEXISTS path,'/deep/unzipped/sub/good.txt'
+ →T.GoToTidyUp(,1)≢'sub/good.txt'myZip.ExtractTo path,'/deep/unzipped'
+
+ r←T._OK
+
+∆TidyUp:
+ myZip.Dispose
+ Assert 0=1⊃F.RmDir path
+⍝Done

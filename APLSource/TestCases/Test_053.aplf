@@ -1,0 +1,28 @@
+ r←Test_053(stopFlag batchFlag);⎕TRAP;path;⎕USING;archive;entry;myZip
+⍝ ExtractTo can deal with a ZIP file that has entries for folders, as created by many other tools.
+ ⎕TRAP←(999 'C' '∘∘∘ ⍝ Deliberate error')(0 'N')
+ r←T._Failed
+
+ path←∆GetTestFolderInTemp 1⊃⎕SI
+ ⎕USING←',System.IO.Compression.ZipFile' ',System.IO.Compression' ',System.IO.FileSystem'
+ ⎕USING,←',System.IO.Compression.DLL' ',System.IO.Compression.FileSystem.DLL'
+ (⊂'file')F.NPUT path,'/file.txt'
+ archive←System.IO.Compression.ZipFile.Open((path,'/MyZipFile.zip')System.IO.Compression.ZipArchiveMode.Create)
+ entry←archive.CreateEntry⊂'sub/'
+ entry←archive.CreateEntry⊂'sub/empty/'
+ entry←System.IO.Compression.ZipFileExtensions.CreateEntryFromFile archive(path,'/file.txt')'sub/file.txt'
+ archive.Dispose
+
+ myZip←⎕NEW ##.DotNetZip(,⊂path,'/MyZipFile.zip')
+ →T.GoToTidyUp(,1)≢'sub'myZip.ExtractTo path,'/1'
+ →T.GoToTidyUp~F.IsFile path,'/1/sub/file.txt'
+ →T.GoToTidyUp~F.IsDir path,'/1/sub/empty'
+ →T.GoToTidyUp(,1)≢'sub/'myZip.ExtractTo path,'/2'
+ →T.GoToTidyUp~F.IsFile path,'/2/sub/file.txt'
+
+ r←T._OK
+
+∆TidyUp:
+ myZip.Dispose
+ Assert 0=1⊃F.RmDir path
+⍝Done

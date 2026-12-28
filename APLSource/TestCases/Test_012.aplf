@@ -1,0 +1,23 @@
+ r←Test_012(stopFlag batchFlag);⎕TRAP;path;zipFilename;list;qdmx
+⍝ ZipFolder signals 22 when the ZIP file already exists, and leaves that file alone.
+ ⎕TRAP←(999 'C' '∘∘∘ ⍝ Deliberate error')(0 'N')
+ r←T._Failed
+
+ path←∆GetTestFolderInTemp 1⊃⎕SI
+ zipFilename←'./TestData'##.DotNetZip.ZipFolder path,'/MyZipFile'
+ list←##.DotNetZip.ListZipContents zipFilename
+
+ :Trap 22
+     './TestData/sub-1'##.DotNetZip.ZipFolder path,'/MyZipFile'
+     →T.GoToTidyUp 1
+ :Else
+     qdmx←⎕DMX
+     →T.GoToTidyUp'File already exists: '{⍺≢(≢⍺)↑⍵}qdmx.EM
+ :EndTrap
+ →T.GoToTidyUp list≢##.DotNetZip.ListZipContents zipFilename
+
+ r←T._OK
+
+∆TidyUp:
+ Assert 0=1⊃F.RmDir path
+⍝Done

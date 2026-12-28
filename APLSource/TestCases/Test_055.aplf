@@ -1,0 +1,21 @@
+ r←Test_055(stopFlag batchFlag);⎕TRAP;path;myZip
+⍝ Adding a folder keeps the names intact when the path contains a double separator.
+ ⎕TRAP←(999 'C' '∘∘∘ ⍝ Deliberate error')(0 'N')
+ r←T._Failed
+
+ path←∆GetTestFolderInTemp 1⊃⎕SI
+ F.MkDir path,'/src/sub/deeper'
+ (⊂'1')F.NPUT path,'/src/sub/file1.txt'
+ (⊂'2')F.NPUT path,'/src/sub/deeper/file2.txt'
+ myZip←⎕NEW ##.DotNetZip(,⊂path,'/MyZipFile.zip')
+ (path,'//src')myZip.Add'sub'
+ →T.GoToTidyUp~'sub/file1.txt' 'sub/deeper/file2.txt'∆LayMatch myZip.List
+ (path,'/src')myZip.Add'sub//deeper'
+ →T.GoToTidyUp~'sub/file1.txt' 'sub/deeper/file2.txt'∆LayMatch myZip.List
+
+ r←T._OK
+
+∆TidyUp:
+ myZip.Dispose
+ Assert 0=1⊃F.RmDir path
+⍝Done

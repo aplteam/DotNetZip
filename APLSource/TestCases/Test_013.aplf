@@ -1,0 +1,16 @@
+ r←Test_013(stopFlag batchFlag);⎕TRAP;path;zipFilename
+⍝ ZipFolder with an empty folder creates an empty ZIP file.
+ ⎕TRAP←(999 'C' '∘∘∘ ⍝ Deliberate error')(0 'N')
+ r←T._Failed
+
+ path←∆GetTestFolderInTemp 1⊃⎕SI
+ F.MkDir path,'/src'
+ zipFilename←(path,'/src')##.DotNetZip.ZipFolder path,'/MyZipFile'
+ →T.GoToTidyUp~⎕NEXISTS zipFilename
+ →T.GoToTidyUp 0≠≢##.DotNetZip.ListZipContents zipFilename
+
+ r←T._OK
+
+∆TidyUp:
+ Assert 0=1⊃F.RmDir path
+⍝Done
