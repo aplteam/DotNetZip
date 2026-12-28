@@ -26,7 +26,7 @@
  →T.GoToTidyUp(1 0 1)≢,'file1.txt' 'file3.txt' 'file2.txt'myZip2.ExtractTo path,'/unzipped/'
  →T.GoToTidyUp'file1'≢⎕TC~⍨⊃F.NGET path,'/unzipped/file1.txt'
  →T.GoToTidyUp'file2'≢⎕TC~⍨⊃F.NGET path,'/unzipped/file2.txt'
- →T.GoToTidyUp 0≠F.IsFile'file3.txt'
+ →T.GoToTidyUp 0≠F.IsFile path,'/unzipped/file3.txt'
 
  r←T._OK
 

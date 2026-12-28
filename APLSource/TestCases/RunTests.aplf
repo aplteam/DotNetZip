@@ -4,9 +4,9 @@
  :If 2≠rc
  :AndIf 0<≢T.codeCoverage
      {}CodeCoverage.ProcessData T.codeCoverage.filename
-     choice←2='Type of code coverage report' 0 1 CommTools.Select'Overview' 'Verbose' 'Nothing'
-     :If choice≠3
-         htmlFilename←(choice=2) CodeCoverage.CreateReport T.codeCoverage.filename
+     choice←'Type of code coverage report' 0 1 CommTools.Select'Overview' 'Verbose' 'Nothing'
+     :If (⊂choice)∊1 2
+         htmlFilename←(choice≡2)CodeCoverage.CreateReport T.codeCoverage.filename
          ⎕←']Open ',htmlFilename
      :EndIf
  :EndIf

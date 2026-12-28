@@ -1,5 +1,5 @@
  r←Test_041(stopFlag batchFlag);⎕TRAP;path;zipFilename;targetFolder;myZip
-⍝ Create a new Zip archive, add some files and then update one of them by calling `Add` again`
+⍝ Create a new Zip archive, add some files and then update one of them by calling Add again
  ⎕TRAP←(999 'C' '∘∘∘ ⍝ Deliberate error')(0 'N')
  r←T._Failed
 
@@ -21,7 +21,7 @@
  myZip.Dispose
  zipFilename ##.DotNetZip.UnzipTo path,'/unzipped'
 
- →T.GoToTidyUp(100⍴' ',1⊃⎕SI){⍺≢(≢⍺)↑⍵}1⊃F.NGET path,'/src/level-1-b.txt'
+ →T.GoToTidyUp(100⍴' ',1⊃⎕SI){⍺≢(≢⍺)↑⍵}1⊃F.NGET path,'/unzipped/src/level-1-b.txt'
 
  r←T._OK
 

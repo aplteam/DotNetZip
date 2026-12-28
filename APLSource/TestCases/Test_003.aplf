@@ -4,8 +4,9 @@
  r←T._Failed
 
  path←∆GetTestFolderInTemp 1⊃⎕SI
- zipFilename←path,'/MyZipFile.zip'
+ zipFilename←path,'/MyZipFile.firlefanz'
  zipFilename←'./TestData'##.DotNetZip.ZipFolder zipFilename
+ →T.GoToTidyUp'.firlefanz'≢3⊃⎕NPARTS zipFilename
  list1←⊃('recurse' 1)('dropPath' 1)F.Dir2 './TestData/'
 
  targetFolder←path,'/Unzipped'

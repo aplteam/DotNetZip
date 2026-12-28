@@ -12,11 +12,18 @@
  zipFilename←path,'/MyZipFile.zip'
  myZip←⎕NEW ##.DotNetZip(,⊂zipFilename)
 
- {}path myZip.Add'src/level-1-a.txt'
-
- myZip.Dispose
+ →T.GoToTidyUp~∆IsShy'path myZip.Add''src/level-1-a.txt'''
+ →T.GoToTidyUp~∆IsShy'path myZip.Add''src/level-1-a.txt'' ''src/level-1-b.txt'''
+ →T.GoToTidyUp~∆IsShy'path myZip.Add''src'''
+ →T.GoToTidyUp ∆IsShy'myZip.List'                    ⍝ Not shy: makes sure that ∆IsShy can tell the difference
+ →T.GoToTidyUp~∆IsShy'myZip.Delete''src/level-1-a.txt'''
+ →T.GoToTidyUp~∆IsShy'myZip.Dispose'
+ →T.GoToTidyUp~∆IsShy'zipFilename ##.DotNetZip.UnzipTo path,''/unzipped'''
+ →T.GoToTidyUp~∆IsShy'(path,''/src'')##.DotNetZip.ZipFolder path,''/Another.zip'''
 
  r←T._OK
 
+∆TidyUp:
+ myZip.Dispose
  Assert 0=1⊃F.RmDir path
 ⍝Done
