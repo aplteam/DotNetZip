@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<title>Coverage</title>
+<meta charset="utf-8"/>
+<style>
+@media screen{
+    html {background-color: #FFFFF0;}
+body {
+    font-size: 16px;
+    font-family : Verdana, "Bitstream Vera Sans", "DejaVu Sans", Tahoma, Geneva, Arial, Sans-serif;
+    margin: 1em;
+}
+th, td {padding: 5px 10px;}
+th {text-align: left;}
+h1, h2, h3, h4, h5, h6 {color: #424242;}
+h1 {font-size: 22px;}
+h2 {font-size: 18px; margin-top: 2em; margin-bottom:0.3em;}
+tbody tr:nth-child(even) {background-color: #F0F0F0;}
+tbody tr:nth-child(odd) {background-color: #FAFAFA;}
+th {background-color: #E6E6E6;color: #424242;}
+table {border: silver 1px solid; font-size: 14px;font-family: APLFont, monospace;}
+code , code a {font-size: 14px; font-family: APLFont, monospace;}
+code.header {
+    font-size: 16px; 
+    font-family: APLFont, monospace; 
+    margin: 1.5em 0.5em 0 0.5em; 
+    padding:0;
+    display: block;
+}
+div.code-block {
+    border: 1px silver dashed;
+    background-color: #F2F2F2;
+    display: block;
+    margin: 0.5em 0.5em 0.5em 0.5em;
+    padding: 0.5em;
+}
+div.code-block.missing {
+    background-color: #fa605254;
+}
+div.code-block code {display: block; white-space: pre-wrap; margin:0; padding:0; word-wrap: break-word;}
+.emphasize { font-weight: 800;}
+ul li, ol li {margin: 0.7em 0.2em;}
+.float-right {float:right;}
+.no-underline {    text-decoration :none;}
+.top-links {font-size:20px; padding-left: 0.6em;}
+.align-right {text-align: right;}
+#footer hr {margin-top:1.5em;}
+#footer p {margin-top:5px; padding-top:0; font-size: 9px;}
+@font-face {
+        font-family: "APLFont";
+    src:
+        local("APL385 Unicode"),
+        url("https://misc.aplteam.com/apl385.ttf") format("truetype");
+}
+.info {border: 1px silver dashed; background-color: #F2F2F2;margin: 0.5em; padding: 0.5em;}
+}
+@media print{@page {size: portrait}
+@page {
+    margin: 1cm 1cm 1cm 1.75cm;
+    @bottom-right {
+        content: counter(page) " / " counter(pages);
+  }
+}
+body {
+    font: 12pt "Times New Roman", Times, serif;
+    line-height: 1.2;
+     /* CSS3 filter, at the moment Webkit only. Prefix it for future implementations */
+    -webkit-filter: grayscale(100%);
+    filter: grayscale(100%); /* future-proof */
+}
+h1 {font-size: 18pt;}
+h2 {font-size: 16pt; margin-top: 10pt; margin-bottom: 3pt;}
+th, td {padding: 2pt 3pt;}
+th {text-align: left;background-color: #DBDBDB;}
+tbody tr:nth-child(odd) {background-color: #EDEDED;}
+table {
+    color-adjust: exact !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+    font-size: 8pt;
+    font-family: APLFont, monospace;
+}
+div.keep-together {break-inside: avoid; break-before:auto;}
+table {border: silver 1pt solid;}
+code , code a {font-size: 8pt; font-family: APLFont, monospace;}
+code.header {
+    font-size: 8pt;
+    font-family: APLFont, monospace;
+    margin: 7pt 3pt 0 10pt;
+    padding:0;
+    display: block;
+}
+div.code-block {
+    border: 1pt silver dashed;
+    background-color: #F2F2F2;
+    display: block;
+    margin: 4pt 4pt 4pt 4pt;
+    padding: 4pt;
+}
+div.code-block code {display: block; white-space: pre-wrap; margin:0; padding:0; word-wrap: break-word;}
+.emphasize { font-weight: 800;}
+a {text-decoration: none;color: black;}
+ul li, ol li {margin: 8pt 3pt;}
+.no-print {display:none;}
+.align-right {text-align: right;}
+#footer hr {margin-top:1.5em;}
+#footer p {margin-top:5pt; padding-top:0; font-size: 6pt;}
+@font-face {
+        font-family: "APLFont";
+    src:
+        local("APL385 Unicode"),
+        url("https://misc.aplteam.com/apl385.ttf") format("truetype");
+}
+.info {border: 1px silver dashed; background-color: #F2F2F2;margin: 8px; padding: 8px;}
+}
+</style>
+<link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/v/dt/jq-3.6.0/dt-1.11.2/b-2.0.0/b-print-2.0.0/fh-3.1.9/r-2.2.9/datatables.min.css"/>
+<script type="text/javascript" src="https://cdn.datatables.net/v/dt/jq-3.6.0/dt-1.11.2/b-2.0.0/b-print-2.0.0/fh-3.1.9/r-2.2.9/datatables.min.js"></script>
+</head>
+<body>
+<h1 id="top">Coverage Report</h1>
+<p>Watched: 28 fns/opr within <code>#.DotNetZip.DotNetZip</code></p>
+<p>The test suite was executed 2 times:</p>
+<table>
+<thead>
+<tr><th>Executed at</th><th>APLVersion</th><th>Memory (MB)</th></tr>
+</thead>
+<tbody>
+<tr><td>2026-12-28 10:12:12</td><td>Windows-64 ⋄ 18.2.55401.0 ⋄ W ⋄ Development</td><td>110</td></tr>
+<tr><td>2026-12-28 10:18:36</td><td>Linux-64 ⋄ 19.0.52383.0 ⋄ S ⋄ Development</td><td>116</td></tr>
+</tbody>
+</table>
+<p>Overall 93% of the testable code is covered.</p>
+<p>(Comment lines, empty lines, all <code>:End</code>* lines etc. are ignored)</p>
+<p>21 of the fns/opr are 100% covered.</p>
+<div id="partly-covered" class="keep-together">
+<table id="percent">
+<thead>
+<tr><th style="text-align:left;">Function/Operator</th><th style="text-align:left;">Lines not executed</th><th style="text-align:left;">Coverage</th><th style="text-align:right;">≢</th></tr>
+</thead>
+<tbody>
+<tr class="uncovered"><td><a href="#listing_1" title="Link to listing">#.DotNetZip.DotNetZip.History</a></td><td>0</td><td>0</td><td>1</td></tr>
+<tr class="uncovered"><td><a href="#listing_2" title="Link to listing">#.DotNetZip.DotNetZip.ZipFolder_</a></td><td>4←≢4-7</td><td>0</td><td>4</td></tr>
+<tr><td><a href="#listing_3" title="Link to listing">#.DotNetZip.DotNetZip.CheckMinVersion</a></td><td>2</td><td>50</td><td>2</td></tr>
+<tr><td><a href="#listing_4" title="Link to listing">#.DotNetZip.DotNetZip.Version</a></td><td>5, 11</td><td>60</td><td>5</td></tr>
+<tr><td><a href="#listing_5" title="Link to listing">#.DotNetZip.DotNetZip.UnzipTo</a></td><td>12, 13</td><td>60</td><td>5</td></tr>
+<tr><td><a href="#listing_6" title="Link to listing">#.DotNetZip.DotNetZip.Cleanup</a></td><td>6</td><td>80</td><td>5</td></tr>
+<tr><td><a href="#listing_7" title="Link to listing">#.DotNetZip.DotNetZip.ZipFolder</a></td><td>15</td><td>92</td><td>12</td></tr>
+<tr class="fullyCovered"><td><a href="#listing_8" title="Link to listing">#.DotNetZip.DotNetZip.get_filename</a></td><td></td><td>100</td><td>1</td></tr>
+<tr class="fullyCovered"><td><a href="#listing_9" title="Link to listing">#.DotNetZip.DotNetZip.make1</a></td><td></td><td>100</td><td>10</td></tr>
+<tr class="fullyCovered"><td><a href="#listing_10" title="Link to listing">#.DotNetZip.DotNetZip.make2</a></td><td></td><td>100</td><td>2</td></tr>
+<tr class="fullyCovered"><td><a href="#listing_11" title="Link to listing">#.DotNetZip.DotNetZip.make</a></td><td></td><td>100</td><td>15</td></tr>
+<tr class="fullyCovered"><td><a href="#listing_12" title="Link to listing">#.DotNetZip.DotNetZip.Add</a></td><td></td><td>100</td><td>18</td></tr>
+<tr class="fullyCovered"><td><a href="#listing_13" title="Link to listing">#.DotNetZip.DotNetZip.ExtractTo</a></td><td></td><td>100</td><td>19</td></tr>
+<tr class="fullyCovered"><td><a href="#listing_14" title="Link to listing">#.DotNetZip.DotNetZip.List</a></td><td></td><td>100</td><td>4</td></tr>
+<tr class="fullyCovered"><td><a href="#listing_15" title="Link to listing">#.DotNetZip.DotNetZip.Delete</a></td><td></td><td>100</td><td>5</td></tr>
+<tr class="fullyCovered"><td><a href="#listing_16" title="Link to listing">#.DotNetZip.DotNetZip.Dispose</a></td><td></td><td>100</td><td>4</td></tr>
+<tr class="fullyCovered"><td><a href="#listing_17" title="Link to listing">#.DotNetZip.DotNetZip.ListZipContents</a></td><td></td><td>100</td><td>5</td></tr>
+<tr class="fullyCovered"><td><a href="#listing_18" title="Link to listing">#.DotNetZip.DotNetZip.OpenStream</a></td><td></td><td>100</td><td>12</td></tr>
+<tr class="fullyCovered"><td><a href="#listing_19" title="Link to listing">#.DotNetZip.DotNetZip.OpenArchive</a></td><td></td><td>100</td><td>5</td></tr>
+<tr class="fullyCovered"><td><a href="#listing_20" title="Link to listing">#.DotNetZip.DotNetZip.IsFileInUse</a></td><td></td><td>100</td><td>2</td></tr>
+<tr class="fullyCovered"><td><a href="#listing_21" title="Link to listing">#.DotNetZip.DotNetZip.Initialize</a></td><td></td><td>100</td><td>10</td></tr>
+<tr class="fullyCovered"><td><a href="#listing_22" title="Link to listing">#.DotNetZip.DotNetZip.AssertDotNetIsAvailable</a></td><td></td><td>100</td><td>2</td></tr>
+<tr class="fullyCovered"><td><a href="#listing_23" title="Link to listing">#.DotNetZip.DotNetZip.GetDotNetStatus</a></td><td></td><td>100</td><td>1</td></tr>
+<tr class="fullyCovered"><td><a href="#listing_24" title="Link to listing">#.DotNetZip.DotNetZip.Add_</a></td><td></td><td>100</td><td>4</td></tr>
+<tr class="fullyCovered"><td><a href="#listing_25" title="Link to listing">#.DotNetZip.DotNetZip.ExtractEntry</a></td><td></td><td>100</td><td>8</td></tr>
+<tr class="fullyCovered"><td><a href="#listing_26" title="Link to listing">#.DotNetZip.DotNetZip.AddExtension</a></td><td></td><td>100</td><td>1</td></tr>
+<tr class="fullyCovered"><td><a href="#listing_27" title="Link to listing">#.DotNetZip.DotNetZip.Assert</a></td><td></td><td>100</td><td>1</td></tr>
+<tr class="fullyCovered"><td><a href="#listing_28" title="Link to listing">#.DotNetZip.DotNetZip.IfAtLeastVersion</a></td><td></td><td>100</td><td>1</td></tr>
+</tbody>
+</table>
+</div>
+<script>
+$(document).ready(function() {
+    var oTable;
+    oTable = $("#percent").DataTable( {
+        paging:   false,
+        ordering: true,
+        info:     true,
+        fixedHeader: true,
+        order: [2,"asc"],
+        dom: "Bft",
+        drawCallback: function( settings ) {
+             var api = this.api();
+             $('.header[id^="listing_"]').next().addBack().css("display","none");
+             api.rows( {page:"current"} ).data().each(function(data){
+              id = data[0];
+              id = id.match(/"(\#.*?)"/);
+              if (id){$(id[1]).next().addBack().css("display","block");}
+             })
+        },      
+        buttons: [
+        {
+            text: "Partly covered (5)",
+            titleAttr: "50%",
+            className: "active",
+            action: function ( e, dt, node, config ) {
+                var text = this.text();
+                var search = "^(?!(0%|100%)).*";
+                oTable.column(2)
+                    .search(search,true,false,false)
+                    .draw();
+                $(".dt-buttons button").removeClass("active");
+                this.active( true );
+            }
+        },
+        {
+            text: "Uncovered (2)",
+            titleAttr: "0%",
+            className: "active",
+            action: function ( e, dt, node, config ) {
+                var text = this.text();
+                var search = "^0%";
+                oTable.column(2)
+                    .search(search,true,false,false)
+                    .draw();
+                $(".dt-buttons button").removeClass("active");
+                this.active( true );
+            }
+        },
+        {
+            text: "Fully covered (21)",
+            titleAttr: "100%",
+            className: "active",
+            action: function ( e, dt, node, config ) {
+                var text = this.text();
+                var search = "100%";
+                oTable.column(2)
+                    .search(search,true,false,false)
+                    .draw();
+                $(".dt-buttons button").removeClass("active");
+                this.active( true );
+            }
+        },
+        {
+            text: "All (28)",
+            titleAttr: "all",
+            className: "active",
+            action: function ( e, dt, node, config ) {
+                var text = this.text();
+                var search = ".";
+                oTable.column(2)
+                    .search(search,true,false,false)
+                    .draw();
+                $(".dt-buttons button").removeClass("active");
+                this.active( true );
+            }
+        },
+    ],
+ 
+        columnDefs: [
+            {className: "align-right", targets: [2,3]
+            },
+            {
+                render: function ( data, type, row, meta ) {
+                            return data+"%" ;        
+                        },
+                targets: 2
+            }
+        ]             
+    } );
+    oTable.button(0).trigger();
+
+} );    
+</script>
+<h2>Listings</h2>
+<code class="header" id="listing_1">#.DotNetZip.DotNetZip.History &mdash; 0%<a class="float-right no-print no-underline top-links" href="#top" title="Go to the top of the document">&#8607;</a><a  class="float-right no-print no-underline top-links" href="#partly-covered" title="Go to the beginning of 'Partly-covered'">↑</a></code>
+<div class="code-block"><code class="emphasize">→ History</code>
+<code> [1]   :Access Public Shared</code>
+<code> [2]      ⍝ * 4.0.0 from 2026-12-28</code>
+<code> [3]      ⍝   * Packages updated</code>
+<code> [4]      ⍝   * Bug fix: constructor took way too long.</code>
+<code> [5]      ⍝   * Signals a clear message when .NET is not available</code>
+<code> [6]      ⍝   * `Add` and `ZipFolder` are much faster when there are many files</code>
+<code> [7]      ⍝   * Breaking changes:</code>
+<code> [8]      ⍝     * Requires Dyalog 18.2 or later</code>
+<code> [9]      ⍝     * `ZipFolder` signals 22 when the ZIP file already exists; it used to add to that ZIP file</code>
+<code> [10]     ⍝     * `ListZipContents` signals 22 when the ZIP file does not exist; it used to create it</code>
+<code> [11]     ⍝     * `ExtractTo` signals 11 when a file would end up outside the target folder</code>
+<code> [12]     ⍝     * A file that is not a valid ZIP file causes an error 11 rather than 90, with the message from .NET</code>
+<code> [13]     ⍝   * Bug fixes:</code>
+<code> [14]     ⍝     * A file that is not a valid ZIP file remained locked after the error</code>
+<code> [15]     ⍝     * `List` crashed in 18.2 with .NET (Core) when the ZIP file was empty</code>
+<code> [16]     ⍝     * `ExtractTo` crashed when a ZIP file had entries for folders</code>
+<code> [17]     ⍝     * `Add` with a folder damaged the names when the path contained `//`</code>
+<code> [18]     ⍝   * Documentation corrected</code>
+<code> [19]     ⍝ * 3.1.0 from 2025-05-06</code>
+<code> [20]     ⍝   * Package `FilesAndDirs` updated</code>
+<code> [21]     ⍝   * New functions `FilesAndDirs.ListFiles2` and `FilesAndDirs.Dir2` used for much faster recursions.</code>
+<code> [22]     ⍝ * 3.0.1 from 2025-04-04</code>
+<code> [23]     ⍝   * Bug fix on non-Windows platforms: With the `Add` function, when a non-empty left argument</code>
+<code> [24]     ⍝     and a right argument with a leading '/' was specified it did not work.</code>
+<code> [25]     ⍝ * 3.0.0 from 2025-04-03</code>
+<code> [26]     ⍝   * Potentially breaking change: version now return a char vector from the package config file</code>
+<code> [27]     ⍝   * Packages updated</code>
+<code> [28]     ⍝ * 2.3.1 from 2024-11-15</code>
+<code> [29]     ⍝   * Packages updated</code>
+<code> [30]     ⍝ * 2.3.0 from 2024-11-15</code>
+<code> [31]     ⍝   * `make` could run into "File is in use by another process" which appears to be caused by</code>
+<code> [32]     ⍝     `DotNetZip` itself, though only on very fast machines.</code>
+<code> [33]     ⍝     This version is more resilient towards this.</code>
+<code> [34]     ⍝ * 2.2.0 from 2024-06-26</code>
+<code> [35]     ⍝   * On very fast machines this could run into</code>
+<code> [36]     ⍝     "The process cannot access the file ... because it is being used by another process"</code>
+<code> [37]     ⍝     We now wait for a moment and then try again, up to 5 times</code>
+<code> [38]     ⍝ * 2.1.0 from 2023-02-01</code>
+<code> [39]     ⍝   * Constructor is now more resilient against a temporary "File is in use" problem.</code>
+<code> [40]     ⍝ * 2.0.2 from 2022-05-31</code>
+<code> [41]     ⍝   * Bug fixed in "Delete"</code>
+<code> [42]     ⍝ * 2.0.1 from 2022-05-20</code>
+<code> [43]     ⍝   * Bug fixed in "Delete"</code>
+<code> [44]     ⍝   * Documentation fixed regarding `overwriteFlag` and `UnzipTo`</code>
+<code> [45]     ⍝   * Test cases polished</code>
+<code> [46]     ⍝ * 2.0.0 from 2022-05-18</code>
+<code> [47]     ⍝   * The constructor now checks whether .NET (core) is really available, and throws an error</code>
+<code> [48]     ⍝     if it is not.</code>
+<code> [49]     ⍝   * Documentation polished.</code>
+<code> [50]     ⍝   * Now managed by Cider rather than acre.</code>
+<code> [51]     ⍝ * 1.0.2 from 2021-03-01</code>
+<code> [52]     ⍝   * Problem with backslash as separator fixed</code>
+<code> [53]     ⍝   * Package config corrected</code>
+<code> [54]     ⍝ * 1.0.1 from 2021-01-10</code>
+<code> [55]     ⍝   * Paths are written to a ZIP file with / rather than \, no matter what the platform is.</code>
+<code> [56]     ⍝     Only then can we be sure that it will work on Linux and Mac-OS due to bugs in many</code>
+<code> [57]     ⍝     versions of .NET and .NET Core.\\</code>
+<code> [58]     ⍝     `ZipFolder` does not call the corresponding .NET method in order to overcome the \ bug.</code>
+<code> [59]     ⍝   * The `Add` function now checks the existence of any file. Sometimes non-existent files</code>
+<code> [60]     ⍝     did not cause the .NET call to crash.</code>
+<code> [61]     ⍝ * 1.0.0 from 2020-09-21</code>
+<code> [62]     ⍝   * First official release. Requires Dyalog 18.0 and is delivered as a Tatin package</code>
+</div>
+<code class="header" id="listing_2">#.DotNetZip.DotNetZip.ZipFolder_ &mdash; 0%<a class="float-right no-print no-underline top-links" href="#top" title="Go to the top of the document">&#8607;</a><a  class="float-right no-print no-underline top-links" href="#partly-covered" title="Go to the beginning of 'Partly-covered'">↑</a></code>
+<div class="code-block"><code>  {targetFile}←sourceFolder ZipFolder_ targetFile</code>
+<code> [1]     ⍝ Takes a folder and zips it. `target` must not exist.\\</code>
+<code> [2]     ⍝ Returns the fully expanded name of the `targetFile`.</code>
+<code> [3]     ⍝  :Access Public Shared</code>
+<code class="emphasize">→[4]  Initialize ⍬</code>
+<code class="emphasize">→[5]  targetFile←F.ExpandPath AddExtension targetFile</code>
+<code class="emphasize">→[6]  sourceFolder←F.ExpandPath sourceFolder</code>
+<code class="emphasize">→[7]  System.IO.Compression.ZipFile.CreateFromDirectory sourceFolder targetFile</code>
+<code> [8]     ⍝Done</code>
+</div>
+<code class="header" id="listing_3">#.DotNetZip.DotNetZip.CheckMinVersion &mdash; 50%<a class="float-right no-print no-underline top-links" href="#top" title="Go to the top of the document">&#8607;</a><a  class="float-right no-print no-underline top-links" href="#partly-covered" title="Go to the beginning of 'Partly-covered'">↑</a></code>
+<div class="code-block"><code>  CheckMinVersion←{</code>
+<code> [1]      IfAtLeastVersion 18.2:shy←1</code>
+<code class="emphasize">→[2]      'This class requires at least version 18.2 of Dyalog APL'⎕SIGNAL 11</code>
+<code> [3]  }</code>
+</div>
+<code class="header" id="listing_4">#.DotNetZip.DotNetZip.Version &mdash; 60%<a class="float-right no-print no-underline top-links" href="#top" title="Go to the top of the document">&#8607;</a><a  class="float-right no-print no-underline top-links" href="#partly-covered" title="Go to the beginning of 'Partly-covered'">↑</a></code>
+<div class="code-block"><code>  r←Version</code>
+<code> [1]      ⍝ Returns the version number from `TatinVars` if possible.</code>
+<code> [2]      ⍝ See also `History`</code>
+<code> [3]   :Access Public Shared</code>
+<code> [4]   :If 0&lt;⎕NC'TatinVars.CONFIG'</code>
+<code class="emphasize">→[5]       r←(⎕JSON⍠('Dialect' 'JSON5')⊢TatinVars.CONFIG).version</code>
+<code> [6]   :ElseIf 0&lt;##.⎕NC'TatinVars.CONFIG'</code>
+<code> [7]       r←(⎕JSON⍠('Dialect' 'JSON5')⊢##.TatinVars.CONFIG).version</code>
+<code> [8]   :Else</code>
+<code> [9]      ⍝ When a script was not loaded with Tatin, there will be no namespace `TatinVars`.</code>
+<code> [10]     ⍝ In such cases we cannot provide a version number, so we return just ''.</code>
+<code class="emphasize">→[11]      r←''</code>
+<code> [12]  :EndIf</code>
+</div>
+<code class="header" id="listing_5">#.DotNetZip.DotNetZip.UnzipTo &mdash; 60%<a class="float-right no-print no-underline top-links" href="#top" title="Go to the top of the document">&#8607;</a><a  class="float-right no-print no-underline top-links" href="#partly-covered" title="Go to the beginning of 'Partly-covered'">↑</a></code>
+<div class="code-block"><code>  {r}←zipfile UnzipTo targetFolder</code>
+<code> [1]      ⍝ Unzip `⍺` into `⍵`.\\</code>
+<code> [2]      ⍝ `targetFolder` is created if it does not exist. If it does, it must not contain any of the files in the ZIP</code>
+<code> [3]      ⍝ file, otherwise an error is thrown.</code>
+<code> [4]   :Access Public Shared</code>
+<code> [5]   r←Initialize ⍬</code>
+<code> [6]   :Trap 6</code>
+<code> [7]       System.IO.Compression.ZipFile.ExtractToDirectory zipfile targetFolder</code>
+<code> [8]   :Else</code>
+<code> [9]            ⍝ Workaround for bug Mantis 18404 from 2020-08</code>
+<code> [10]           ⍝ The VALUE ERROR is not really a VALUE ERROR. This appears to happen only when `DotNetZip` is</code>
+<code> [11]           ⍝ instanciated within `⎕SE`, then )CLEAR is issed and then `DotNetZip` is again instanciated within `⎕SE`.</code>
+<code class="emphasize">→[12]      ⎕EX'System'</code>
+<code class="emphasize">→[13]      System.IO.Compression.ZipFile.ExtractToDirectory zipfile targetFolder</code>
+<code> [14]  :EndTrap</code>
+<code> [15]     ⍝Done</code>
+</div>
+<code class="header" id="listing_6">#.DotNetZip.DotNetZip.Cleanup &mdash; 80%<a class="float-right no-print no-underline top-links" href="#top" title="Go to the top of the document">&#8607;</a><a  class="float-right no-print no-underline top-links" href="#partly-covered" title="Go to the beginning of 'Partly-covered'">↑</a></code>
+<div class="code-block"><code>  Cleanup</code>
+<code> [1]  :Implements Destructor</code>
+<code> [2]       ⍝ Calls the `Dispose` method and deletes `_zip`</code>
+<code> [3]  :Trap 6 90</code>
+<code> [4]      _zip.Dispose</code>
+<code> [5]  :Case 90</code>
+<code class="emphasize">→[6]      Assert'Cannot access a closed file.'≡⎕EXCEPTION.Message</code>
+<code> [7]  :EndTrap</code>
+<code> [8]  ⎕EX'_zip'</code>
+</div>
+<code class="header" id="listing_7">#.DotNetZip.DotNetZip.ZipFolder &mdash; 92%<a class="float-right no-print no-underline top-links" href="#top" title="Go to the top of the document">&#8607;</a><a  class="float-right no-print no-underline top-links" href="#partly-covered" title="Go to the beginning of 'Partly-covered'">↑</a></code>
+<div class="code-block"><code>  {zipFilename}←sourceFolder ZipFolder zipFilename</code>
+<code> [1]      ⍝ Takes a folder and zips it. An error (22) is thrown if `zipFilename` already exists.\\</code>
+<code> [2]      ⍝ Empty folders are ignored.\\</code>
+<code> [3]      ⍝ Returns the fully expanded name of `zipFilename`.\\</code>
+<code> [4]      ⍝ This is a workaround that gets around the `\` problem on Linux and Mac-OS.\\</code>
+<code> [5]      ⍝ The "real" solution is available under the name `ZipFolder_` and can be brought back once</code>
+<code> [6]      ⍝ Microsoft fixes the bug, which means probably not in the foreseeable future.</code>
+<code> [7]   :Access Public Shared</code>
+<code> [8]   ∆INIT←0</code>
+<code> [9]   Initialize ⍬</code>
+<code> [10]  zipFilename←AddExtension F.ExpandPath zipFilename</code>
+<code> [11]  ('File already exists: ',zipFilename)⎕SIGNAL 22/⍨F.Exists zipFilename</code>
+<code> [12]  sourceFolder,←((0&lt;≢sourceFolder)∧~'/\'∊⍨¯1↑sourceFolder)/'/'</code>
+<code> [13]  fileList←('recurse' 1)('dropPath' 1)F.ListFiles2 sourceFolder</code>
+<code> [14]  :If ~∧/b←⎕NEXISTS sourceFolder∘,¨fileList</code>
+<code class="emphasize">→[15]      ('',⊃{⍺,',',⍵}/(~b)/fileList)Assert 0</code>
+<code> [16]  :Else</code>
+<code> [17]      myZip←⎕NEW ⎕THIS(,⊂zipFilename)</code>
+<code> [18]      :If 0&lt;≢fileList</code>
+<code> [19]          sourceFolder∘myZip.Add¨fileList</code>
+<code> [20]      :EndIf</code>
+<code> [21]      zipFilename←myZip.filename</code>
+<code> [22]  :EndIf</code>
+</div>
+<code class="header" id="listing_8">#.DotNetZip.DotNetZip.get_filename &mdash; 100%<a class="float-right no-print no-underline top-links" href="#top" title="Go to the top of the document">&#8607;</a><a  class="float-right no-print no-underline top-links" href="#partly-covered" title="Go to the beginning of 'Partly-covered'">↑</a></code>
+<div class="code-block"><code>  r←get_filename</code>
+<code> [1]  r←_filename</code>
+</div>
+<code class="header" id="listing_9">#.DotNetZip.DotNetZip.make1 &mdash; 100%<a class="float-right no-print no-underline top-links" href="#top" title="Go to the top of the document">&#8607;</a><a  class="float-right no-print no-underline top-links" href="#partly-covered" title="Go to the beginning of 'Partly-covered'">↑</a></code>
+<div class="code-block"><code>  make1(zipFilename)</code>
+<code> [1]      ⍝ Constructor that takes just one argument: the name of the ZIP file.\\</code>
+<code> [2]      ⍝ If `zipFilename` already exists it is kind of opened.</code>
+<code> [3]   :Access Public Instance</code>
+<code> [4]   :Implements Constructor</code>
+<code> [5]   overwriteFlag←0</code>
+<code> [6]   counter←success←0</code>
+<code> [7]   :Repeat</code>
+<code> [8]       :Trap 99      ⍝ This can happen on very fast machines</code>
+<code> [9]           make zipFilename overwriteFlag</code>
+<code> [10]          success←1</code>
+<code> [11]      :Else</code>
+<code> [12]          ⎕DL 0.1   ⍝ The solution is to wait some time and then try again</code>
+<code> [13]      :EndTrap</code>
+<code> [14]  :Until success∨5&lt;counter←counter+1</code>
+<code> [15]  :If 0=success</code>
+<code> [16]      ⎕EXCEPTION.Message ⎕SIGNAL 99</code>
+<code> [17]  :EndIf</code>
+<code> [18]     ⍝Done</code>
+</div>
+<code class="header" id="listing_10">#.DotNetZip.DotNetZip.make2 &mdash; 100%<a class="float-right no-print no-underline top-links" href="#top" title="Go to the top of the document">&#8607;</a><a  class="float-right no-print no-underline top-links" href="#partly-covered" title="Go to the beginning of 'Partly-covered'">↑</a></code>
+<div class="code-block"><code>  make2(zipFilename overwriteFlag)</code>
+<code> [1]      ⍝ Constructor that takes two arguments:</code>
+<code> [2]      ⍝ * the name of the ZIP file</code>
+<code> [3]      ⍝ * Boolean for `overwriteFlag`\\</code>
+<code> [4]      ⍝ `overwriteFlag` is used to determine whether the ZIP should be opened (0=default)</code>
+<code> [5]      ⍝ or overwritten (1).</code>
+<code> [6]   :Access Public Instance</code>
+<code> [7]   :Implements Constructor</code>
+<code> [8]   '"overwriteFlag" must be a Boolean'⎕SIGNAL 11/⍨~(⊂overwriteFlag)∊0 1</code>
+<code> [9]   make zipFilename overwriteFlag</code>
+<code> [10]     ⍝Done</code>
+</div>
+<code class="header" id="listing_11">#.DotNetZip.DotNetZip.make &mdash; 100%<a class="float-right no-print no-underline top-links" href="#top" title="Go to the top of the document">&#8607;</a><a  class="float-right no-print no-underline top-links" href="#partly-covered" title="Go to the beginning of 'Partly-covered'">↑</a></code>
+<div class="code-block"><code>  make(zipFilename overwriteFlag)</code>
+<code> [1]   CheckMinVersion ⍬</code>
+<code> [2]   Initialize ⍬</code>
+<code> [3]   zipFilename←AddExtension F.ExpandPath zipFilename</code>
+<code> [4]   :If doesExist←F.Exists zipFilename</code>
+<code> [5]   :AndIf 0=overwriteFlag</code>
+<code> [6]       stream←zipFilename OpenStream System.IO.FileMode.Open</code>
+<code> [7]   :Else</code>
+<code> [8]       :If doesExist</code>
+<code> [9]           ('Cannot delete ',zipFilename)Assert F.DeleteFile zipFilename</code>
+<code> [10]      :EndIf</code>
+<code> [11]      stream←zipFilename OpenStream System.IO.FileMode.CreateNew</code>
+<code> [12]      _zip←stream OpenArchive System.IO.Compression.ZipArchiveMode.Create</code>
+<code> [13]      _zip.Dispose</code>
+<code> [14]           ⍝ `List` is not available in "Create" mode, so we re-open it</code>
+<code> [15]      stream←zipFilename OpenStream System.IO.FileMode.Open</code>
+<code> [16]  :EndIf</code>
+<code> [17]  _zip←stream OpenArchive System.IO.Compression.ZipArchiveMode.Update</code>
+<code> [18]  _zip.⎕DF'[archive:',zipFilename,']'</code>
+<code> [19]  _filename←zipFilename</code>
+<code> [20]     ⍝Done</code>
+</div>
+<code class="header" id="listing_12">#.DotNetZip.DotNetZip.Add &mdash; 100%<a class="float-right no-print no-underline top-links" href="#top" title="Go to the top of the document">&#8607;</a><a  class="float-right no-print no-underline top-links" href="#partly-covered" title="Go to the beginning of 'Partly-covered'">↑</a></code>
+<div class="code-block"><code>  {r}←{parent}Add toBeZipped</code>
+<code> [1]      ⍝ Use this to add one or more files to the ZIP file.\\</code>
+<code> [2]      ⍝ `toBeZipped` specifies the full path (or full paths) of what's going to be zipped. That's what's going to be</code>
+<code> [3]      ⍝ stored in the ZIP file.\\</code>
+<code> [4]      ⍝ If `toBeZipped` refers to a full path as in `C:\Foo.txt` or `/tmp/myfile` or, much more likely, refers to</code>
+<code> [5]      ⍝ the current directory as in `./foo.txt` then there is no need to specify the optional left argument.\\</code>
+<code> [6]      ⍝ If however you want to store the file `C:\Projects\Foo\docs\ReadMe.txt`, but it should be saved in the ZIP</code>
+<code> [7]      ⍝ file as `docs\ReadMe.txt`, then you must call `Add` like this:</code>
+<code> [8]      ⍝ ```</code>
+<code> [9]      ⍝ 'C:\Projects\Foo' myDotNetZip.Add 'docs\ReadMe.txt'</code>
+<code> [10]     ⍝ ```</code>
+<code> [11]     ⍝ Notes:</code>
+<code> [12]     ⍝ * `parent` might or might not have a trailing separator, and `toBeZipped` might or might not have a</code>
+<code> [13]     ⍝ leading separator: `Add` works that out.</code>
+<code> [14]     ⍝ * While `parent`, if specified, must be a simple string, `toBeZipped` might be simple (single file) or nested, when</code>
+<code> [15]     ⍝ every single item is treated as the name of a file or a folder.</code>
+<code> [16]     ⍝ * A folder is added with all its files, including those in sub-folders. Empty folders are ignored.\\</code>
+<code> [17]     ⍝ Returns `⍬` (shy).</code>
+<code> [18]  :Access Public Instance</code>
+<code> [19]  r←⍬</code>
+<code> [20]  parent←{0&lt;⎕NC ⍵:⍎⍵ ⋄ ''}'parent'</code>
+<code> [21]  parent←F.EnforceSlash{0=≢⍵:⍵ ⋄ ⍵,(~'/\'∊⍨¯1↑⍵)/F.CurrentSep}parent</code>
+<code> [22]  :If (≡toBeZipped)∊0 1</code>
+<code> [23]      toBeZipped←{⍵↓⍨'/\'∊⍨1⍴⍵}⍣(⊃0&lt;≢parent)⊢toBeZipped</code>
+<code> [24]      toBeZipped←F.EnforceSlash toBeZipped</code>
+<code> [25]      :If F.IsDir parent,toBeZipped</code>
+<code> [26]          :If 0&lt;≢list←('recurse' 1)('dropPath' 1)F.ListFiles2 parent,toBeZipped</code>
+<code> [27]              prefix←{0=≢⍵:⍵ ⋄ F.AddTrailingSep F.NormalizePath ⍵}toBeZipped</code>
+<code> [28]              parent∘Add_¨F.EnforceSlash¨(⊂prefix),¨list</code>
+<code> [29]          :EndIf</code>
+<code> [30]      :Else</code>
+<code> [31]          parent Add_ toBeZipped</code>
+<code> [32]      :EndIf</code>
+<code> [33]  :Else</code>
+<code> [34]      toBeZipped←parent∘{0=≢⍺:⍵ ⋄ ⍵↓⍨'/\'∊⍨1⍴⍵}¨toBeZipped</code>
+<code> [35]      toBeZipped←F.EnforceSlash¨toBeZipped</code>
+<code> [36]      isDir←F.IsDir parent∘,¨toBeZipped</code>
+<code> [37]      :If ∨/~isDir</code>
+<code> [38]          parent∘Add_¨(~isDir)/toBeZipped</code>
+<code> [39]      :EndIf</code>
+<code> [40]      :If ∨/isDir</code>
+<code> [41]          parent∘Add¨isDir/toBeZipped</code>
+<code> [42]      :EndIf</code>
+<code> [43]  :EndIf</code>
+</div>
+<code class="header" id="listing_13">#.DotNetZip.DotNetZip.ExtractTo &mdash; 100%<a class="float-right no-print no-underline top-links" href="#top" title="Go to the top of the document">&#8607;</a><a  class="float-right no-print no-underline top-links" href="#partly-covered" title="Go to the beginning of 'Partly-covered'">↑</a></code>
+<div class="code-block"><code>  r←names ExtractTo folder</code>
+<code> [1]      ⍝ `names` is the name of one or more zipped objects (files or directories).</code>
+<code> [2]      ⍝ Those will be extracted into `folder\`.\\</code>
+<code> [3]      ⍝ `names` may be simple (single object) or nested (vector of objects).</code>
+<code> [4]      ⍝ A directory is extracted with everything in it; a trailing separator makes no difference.\\</code>
+<code> [5]      ⍝ None of the files may already exist in the target folder, otherwise an error is thrown.\\</code>
+<code> [6]      ⍝ An error is also thrown when a file would end up outside `folder`, because its name contains `..`.</code>
+<code> [7]      ⍝ Nothing is extracted then for the item of `names` in question.\\</code>
+<code> [8]      ⍝ `r` is a vector of Booleans with the same length as `names`, carrying 1 for success and 0 otherwise.</code>
+<code> [9]      ⍝ A 0 means that there is no file or folder with that name in the ZIP file.</code>
+<code> [10]  :Access Public Instance</code>
+<code> [11]  names←,⊆names</code>
+<code> [12]  r←(≢names)⍴0</code>
+<code> [13]  list←List</code>
+<code> [14]  entries←F.EnforceSlash¨list</code>
+<code> [15]  root←F.EnforceSlash F.AddTrailingSep F.ExpandPath folder</code>
+<code> [16]  :For i :In ⍳≢names</code>
+<code> [17]      name←,F.EnforceSlash i⊃names</code>
+<code> [18]      name←(-'/'=¯1↑name)↓name</code>
+<code> [19]      ind←⍸entries≡¨⊂name</code>
+<code> [20]      :If 0=≢ind</code>
+<code> [21]          name,←'/'</code>
+<code> [22]          ind←⍸(⊂name)≡¨(≢name)↑¨entries</code>
+<code> [23]      :EndIf</code>
+<code> [24]      :If 0&lt;≢ind</code>
+<code> [25]          targetFilenames←F.EnforceSlash¨F.ExpandPath¨(⊂root),¨entries[ind]</code>
+<code> [26]          ('Outside the target folder: ',name)Assert∧/(⊂root)≡¨(≢root)↑¨targetFilenames</code>
+<code> [27]          :For entry :In list[ind]</code>
+<code> [28]              entry ExtractEntry⊃targetFilenames</code>
+<code> [29]              targetFilenames←1↓targetFilenames</code>
+<code> [30]          :EndFor</code>
+<code> [31]          r[i]←1</code>
+<code> [32]      :EndIf</code>
+<code> [33]  :EndFor</code>
+</div>
+<code class="header" id="listing_14">#.DotNetZip.DotNetZip.List &mdash; 100%<a class="float-right no-print no-underline top-links" href="#top" title="Go to the top of the document">&#8607;</a><a  class="float-right no-print no-underline top-links" href="#partly-covered" title="Go to the beginning of 'Partly-covered'">↑</a></code>
+<div class="code-block"><code>  r←List</code>
+<code> [1]     ⍝ Lists the contents of the ZIP file. Returns an empty vector if there are none.</code>
+<code> [2]  :Access Public Instance</code>
+<code> [3]  :If 0=_zip.Entries.Count</code>
+<code> [4]      r←0⍴⊂''</code>
+<code> [5]  :Else</code>
+<code> [6]      collection←⌷_zip.Entries</code>
+<code> [7]      r←collection.ToString</code>
+<code> [8]  :EndIf</code>
+</div>
+<code class="header" id="listing_15">#.DotNetZip.DotNetZip.Delete &mdash; 100%<a class="float-right no-print no-underline top-links" href="#top" title="Go to the top of the document">&#8607;</a><a  class="float-right no-print no-underline top-links" href="#partly-covered" title="Go to the beginning of 'Partly-covered'">↑</a></code>
+<div class="code-block"><code>  {r}←Delete filenames</code>
+<code> [1]      ⍝ Delete one or more files from the ZIP.\\</code>
+<code> [2]      ⍝ Names that are not in the ZIP file are ignored. That includes the names of folders: specify the files in them.\\</code>
+<code> [3]      ⍝ Returns `⍬` (shy).</code>
+<code> [4]   :Access Public Instance</code>
+<code> [5]   r←⍬</code>
+<code> [6]   filenames←,¨F.EnforceSlash¨⊆,filenames</code>
+<code> [7]   :If 0&lt;+/bool←List∊filenames</code>
+<code> [8]       toBeDeleted←bool/⌷_zip.Entries</code>
+<code> [9]       toBeDeleted.Delete</code>
+<code> [10]  :EndIf</code>
+</div>
+<code class="header" id="listing_16">#.DotNetZip.DotNetZip.Dispose &mdash; 100%<a class="float-right no-print no-underline top-links" href="#top" title="Go to the top of the document">&#8607;</a><a  class="float-right no-print no-underline top-links" href="#partly-covered" title="Go to the beginning of 'Partly-covered'">↑</a></code>
+<div class="code-block"><code>  {r}←Dispose</code>
+<code> [1]      ⍝ Use this to close the `DotNetZip` instance.\\</code>
+<code> [2]      ⍝ Note that deleting an instance of `DotNetZip` has the same effect as calling this method although the timing might differ</code>
+<code> [3]      ⍝ Returns `⍬` (shy).</code>
+<code> [4]   :Access Public Instance</code>
+<code> [5]   r←⍬</code>
+<code> [6]   :If 0&lt;⎕NC'_zip'</code>
+<code> [7]       _zip.Dispose</code>
+<code> [8]       ⎕EX'_zip'</code>
+<code> [9]   :EndIf</code>
+</div>
+<code class="header" id="listing_17">#.DotNetZip.DotNetZip.ListZipContents &mdash; 100%<a class="float-right no-print no-underline top-links" href="#top" title="Go to the top of the document">&#8607;</a><a  class="float-right no-print no-underline top-links" href="#partly-covered" title="Go to the beginning of 'Partly-covered'">↑</a></code>
+<div class="code-block"><code>  r←ListZipContents zipfile</code>
+<code> [1]     ⍝ Lists the contents of `zipfile`. An error (22) is thrown if it does not exist.</code>
+<code> [2]  :Access Public Shared</code>
+<code> [3]  Initialize ⍬</code>
+<code> [4]  zipfile←AddExtension F.ExpandPath zipfile</code>
+<code> [5]  ('File does not exist: ',zipfile)⎕SIGNAL 22/⍨~F.IsFile zipfile</code>
+<code> [6]  myZip←⎕NEW ⎕THIS(,⊂zipfile)</code>
+<code> [7]  r←myZip.List</code>
+</div>
+<code class="header" id="listing_18">#.DotNetZip.DotNetZip.OpenStream &mdash; 100%<a class="float-right no-print no-underline top-links" href="#top" title="Go to the top of the document">&#8607;</a><a  class="float-right no-print no-underline top-links" href="#partly-covered" title="Go to the beginning of 'Partly-covered'">↑</a></code>
+<div class="code-block"><code>  stream←filename OpenStream fileMode</code>
+<code> [1]      ⍝ Opens `filename` and returns the stream.\\</code>
+<code> [2]      ⍝ Tries up to five times when the file is used by another process.\\</code>
+<code> [3]      ⍝ Signals 99 with the message from .NET when `filename` cannot be opened.</code>
+<code> [4]   counter←success←0</code>
+<code> [5]   :Repeat</code>
+<code> [6]       :Trap 90</code>
+<code> [7]           stream←System.IO.File.Open(filename fileMode)</code>
+<code> [8]           success←1</code>
+<code> [9]       :Else</code>
+<code> [10]          qdmx←⎕DMX</code>
+<code> [11]          counter+←1</code>
+<code> [12]          :If counter&lt;5</code>
+<code> [13]          :AndIf IsFileInUse ⎕EXCEPTION</code>
+<code> [14]              ⎕DL 0.1</code>
+<code> [15]          :Else</code>
+<code> [16]              ⎕EXCEPTION.Message ⎕SIGNAL 99</code>
+<code> [17]          :EndIf</code>
+<code> [18]      :EndTrap</code>
+<code> [19]  :Until success</code>
+</div>
+<code class="header" id="listing_19">#.DotNetZip.DotNetZip.OpenArchive &mdash; 100%<a class="float-right no-print no-underline top-links" href="#top" title="Go to the top of the document">&#8607;</a><a  class="float-right no-print no-underline top-links" href="#partly-covered" title="Go to the beginning of 'Partly-covered'">↑</a></code>
+<div class="code-block"><code>  archive←stream OpenArchive archiveMode</code>
+<code> [1]      ⍝ Returns a .NET ZipArchive for `stream`.\\</code>
+<code> [2]      ⍝ Signals 11 with the message from .NET when that fails, for example because it is not a ZIP file. `stream` is</code>
+<code> [3]      ⍝ closed then, because otherwise the file would remain locked.</code>
+<code> [4]   :Trap 90</code>
+<code> [5]       archive←⎕NEW System.IO.Compression.ZipArchive(stream archiveMode)</code>
+<code> [6]   :Else</code>
+<code> [7]       qdmx←⎕DMX</code>
+<code> [8]       stream.Dispose</code>
+<code> [9]       ⎕EXCEPTION.Message ⎕SIGNAL 11</code>
+<code> [10]  :EndTrap</code>
+</div>
+<code class="header" id="listing_20">#.DotNetZip.DotNetZip.IsFileInUse &mdash; 100%<a class="float-right no-print no-underline top-links" href="#top" title="Go to the top of the document">&#8607;</a><a  class="float-right no-print no-underline top-links" href="#partly-covered" title="Go to the beginning of 'Partly-covered'">↑</a></code>
+<div class="code-block"><code>  r←IsFileInUse exception</code>
+<code> [1]     ⍝ Returns 1 if `exception` says that a file is used by another process.\\</code>
+<code> [2]     ⍝ ¯2147024864 is Windows' "sharing violation"; it does not depend on the language of the message, which the</code>
+<code> [3]     ⍝ .NET Framework translates. On other platforms the number is different, but the message is always English.</code>
+<code> [4]  r←¯2147024864=exception.HResult</code>
+<code> [5]  r∨←∨/'because it is being used by another process'⍷⍕exception</code>
+</div>
+<code class="header" id="listing_21">#.DotNetZip.DotNetZip.Initialize &mdash; 100%<a class="float-right no-print no-underline top-links" href="#top" title="Go to the top of the document">&#8607;</a><a  class="float-right no-print no-underline top-links" href="#partly-covered" title="Go to the beginning of 'Partly-covered'">↑</a></code>
+<div class="code-block"><code>  {r}←Initialize dummy</code>
+<code> [1]   r←⍬</code>
+<code> [2]   :If 0=∆INIT</code>
+<code> [3]       AssertDotNetIsAvailable</code>
+<code> [4]       F←(⊃⊃⎕CLASS ⎕THIS).##.FilesAndDirs</code>
+<code> [5]       notwindows←'Win'≢3↑⊃# ⎕WG'APLVersion'</code>
+<code> [6]       netcoreset←(,'1')≡2 ⎕NQ'.' 'GetEnvironment' 'DYALOG_NETCORE'</code>
+<code> [7]       :If notwindows∨netcoreset                      ⍝ Under Windows, switch selects .NET version</code>
+<code> [8]                ⍝ .NET Core bridge: Lookup by name:</code>
+<code> [9]           ⎕USING←',System.IO.Compression.ZipFile' ',System.IO.Compression' ',System.IO.FileSystem'</code>
+<code> [10]      :Else</code>
+<code> [11]          ⎕USING←',System.IO.Compression.DLL' ',System.IO.Compression.FileSystem.DLL'</code>
+<code> [12]      :EndIf</code>
+<code> [13]      ∆INIT←1</code>
+<code> [14]  :EndIf</code>
+</div>
+<code class="header" id="listing_22">#.DotNetZip.DotNetZip.AssertDotNetIsAvailable &mdash; 100%<a class="float-right no-print no-underline top-links" href="#top" title="Go to the top of the document">&#8607;</a><a  class="float-right no-print no-underline top-links" href="#partly-covered" title="Go to the beginning of 'Partly-covered'">↑</a></code>
+<div class="code-block"><code>  AssertDotNetIsAvailable</code>
+<code> [1]     ⍝ Signals 11 with a message that tells the reason in case .NET cannot be used.</code>
+<code> [2]  (isLoaded msg)←1↓GetDotNetStatus</code>
+<code> [3]  ('.NET is not available',(0&lt;≢msg)/': ',msg)⎕SIGNAL 11/⍨~isLoaded</code>
+</div>
+<code class="header" id="listing_23">#.DotNetZip.DotNetZip.GetDotNetStatus &mdash; 100%<a class="float-right no-print no-underline top-links" href="#top" title="Go to the top of the document">&#8607;</a><a  class="float-right no-print no-underline top-links" href="#partly-covered" title="Go to the beginning of 'Partly-covered'">↑</a></code>
+<div class="code-block"><code>  r←GetDotNetStatus</code>
+<code> [1]     ⍝ Returns a vector with three items:</code>
+<code> [2]     ⍝ 1. 0 = no .NET, 1 = .NET (Core), 2 = .NET Framework</code>
+<code> [3]     ⍝ 2. 1 if the .NET bridge was loaded successfully, otherwise 0</code>
+<code> [4]     ⍝ 3. Text vector with the reason in case the bridge could not be loaded, otherwise empty</code>
+<code> [5]  r←2250⌶0</code>
+</div>
+<code class="header" id="listing_24">#.DotNetZip.DotNetZip.Add_ &mdash; 100%<a class="float-right no-print no-underline top-links" href="#top" title="Go to the top of the document">&#8607;</a><a  class="float-right no-print no-underline top-links" href="#partly-covered" title="Go to the beginning of 'Partly-covered'">↑</a></code>
+<div class="code-block"><code>  {r}←parent Add_ toBeZipped</code>
+<code> [1]  ('File does not exist: ',parent,toBeZipped)Assert ⎕NEXISTS parent,toBeZipped</code>
+<code> [2]  :If ⎕NULL≢entry←_zip.GetEntry⊂,toBeZipped</code>
+<code> [3]      entry.Delete      ⍝ Remove from ZIP file, simulating "overwrite"</code>
+<code> [4]  :EndIf</code>
+<code> [5]  r←System.IO.Compression.ZipFileExtensions.CreateEntryFromFile _zip(parent,toBeZipped)(,toBeZipped)</code>
+</div>
+<code class="header" id="listing_25">#.DotNetZip.DotNetZip.ExtractEntry &mdash; 100%<a class="float-right no-print no-underline top-links" href="#top" title="Go to the top of the document">&#8607;</a><a  class="float-right no-print no-underline top-links" href="#partly-covered" title="Go to the beginning of 'Partly-covered'">↑</a></code>
+<div class="code-block"><code>  name ExtractEntry targetFilename</code>
+<code> [1]      ⍝ Extracts the entry `name` from the ZIP file and saves it as `targetFilename`.\\</code>
+<code> [2]      ⍝ An entry for a folder has a name with a trailing separator; the folder is created if it does not exist.</code>
+<code> [3]   :If '/\'∊⍨¯1↑name</code>
+<code> [4]       'Create!'F.CheckPath targetFilename</code>
+<code> [5]   :Else</code>
+<code> [6]       'Create!'F.CheckPath 1⊃⎕NPARTS targetFilename</code>
+<code> [7]       entry←_zip.GetEntry⊂,name</code>
+<code> [8]       :Trap 90</code>
+<code> [9]           System.IO.Compression.ZipFileExtensions.ExtractToFile(entry targetFilename)</code>
+<code> [10]      :Else</code>
+<code> [11]          qdmx←⎕DMX</code>
+<code> [12]          ⎕EXCEPTION.Message ⎕SIGNAL 11</code>
+<code> [13]      :EndTrap</code>
+<code> [14]  :EndIf</code>
+</div>
+<code class="header" id="listing_26">#.DotNetZip.DotNetZip.AddExtension &mdash; 100%<a class="float-right no-print no-underline top-links" href="#top" title="Go to the top of the document">&#8607;</a><a  class="float-right no-print no-underline top-links" href="#partly-covered" title="Go to the beginning of 'Partly-covered'">↑</a></code>
+<div class="code-block"><code>  AddExtension←{</code>
+<code> [1]       ⍝ ⍵ is a filename. If it has no extension ".zip" is added, otherwise it is left alone</code>
+<code> [2]      ⊃,/{(1⊃⍵),(2⊃⍵),{0=≢⍵:'.zip' ⋄ ⍵}3⊃⍵}⎕NPARTS ⍵</code>
+<code> [3]  }</code>
+</div>
+<code class="header" id="listing_27">#.DotNetZip.DotNetZip.Assert &mdash; 100%<a class="float-right no-print no-underline top-links" href="#top" title="Go to the top of the document">&#8607;</a><a  class="float-right no-print no-underline top-links" href="#partly-covered" title="Go to the beginning of 'Partly-covered'">↑</a></code>
+<div class="code-block"><code>  Assert←{⍺←'' ⋄ (,1)≡,⍵:r←1 ⋄ ⎕ML←3 ⋄ ⍺ ⎕SIGNAL 1↓(↑∊⍵),11}</code>
+</div>
+<code class="header" id="listing_28">#.DotNetZip.DotNetZip.IfAtLeastVersion &mdash; 100%<a class="float-right no-print no-underline top-links" href="#top" title="Go to the top of the document">&#8607;</a><a  class="float-right no-print no-underline top-links" href="#partly-covered" title="Go to the beginning of 'Partly-covered'">↑</a></code>
+<div class="code-block"><code>  IfAtLeastVersion←{</code>
+<code> [1]       ⍝ ⍵ is supposed to be a number like 15 or 17.1, representing a version of Dyalog APL.</code>
+<code> [2]       ⍝ Returns a Boolean that is 1 only if the current version is at least as good.</code>
+<code> [3]      ⍵≤{⊃(//)⎕VFI ⍵/⍨2&gt;+\'.'=⍵}2⊃# ⎕WG'APLVersion'</code>
+<code> [4]  }</code>
+</div>
+<div id="footer">
+<hr>
+<p>Created by "CodeCoverage" version 1.0.0+80</p>
+</div>
+
+</body>
+</html>
